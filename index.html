@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> API POWERED BLOG</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #0056b3;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .post-list {
+            list-style: none;
+            padding: 0;
+        }
+        .post-item {
+            background-color: #e9ecef;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 5px solid #007bff;
+        }
+        .post-item h2 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .post-item p {
+            font-size: 0.9em;
+            color: #555;
+        }
+        .post-item a {
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+        .post-item a:hover {
+            text-decoration: underline;
+        }
+        .loading {
+            text-align: center;
+            font-style: italic;
+            color: #777;
+        }
+        .error {
+            color: red;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MY API POWERED BLOG</h1>
+        <div id="loading" class="loading">Loading posts...</div>
+        <div id="error" class="error" style="display: none;"></div>
+        <ul id="posts-container" class="post-list">
+           
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const postsContainer = document.getElementById('posts-container');
+            const loadingIndicator = document.getElementById('loading');
+            const errorDisplay = document.getElementById('error');
+            const API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=50";
+            async function fetchPosts() {
+                try {
+                    loadingIndicator.style.display = 'block';
+                    errorDisplay.style.display = 'none';
+
+                    const response = await fetch(API_URL);
+
+                    if (!response.ok) {
+                        throw new Error('HTTP error! status: ${response.status}');
+                    }
+
+                    const posts = await response.json();
+                    loadingIndicator.style.display = 'none';
+
+                    if (posts && posts.length > 0) {
+                        posts.forEach(post => {
+                            const listItem = document.createElement('li');
+                            listItem.className = 'post-item';
+                            
+                            listItem.innerHTML = `
+                                <h2><a href="#">${post.title}</a></h2>
+                                <p>Post ID: ${post.id}</p>
+                                <!-- You might display a short excerpt here if the API provided one -->
+                            `;
+                            postsContainer.appendChild(listItem);
+                        });
+                    } else {
+                        postsContainer.innerHTML = '<p>No posts found.</p>';
+                    }
+
+                } catch (error) {
+                    console.error('Failed to fetch posts:', error);
+                    loadingIndicator.style.display = 'none';
+                    errorDisplay.textContent ='Failed to load posts: ${error.message}. Please try again later.;'
+                    errorDisplay.style.display = 'block';
+                }
+            }
+
+            fetchPosts();
+        });
+    </script>
+</body>
+</html>
